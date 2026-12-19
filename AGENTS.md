@@ -138,6 +138,7 @@ Every handler follows this pattern. Copy it from an existing route such as `app/
 ## Deployment
 
 - A push to `main` triggers `.github/workflows/deploy.yml`. It builds a Docker image (`output: 'standalone'`, Node 22 alpine) and pushes it to GHCR, then deploys to the VPS with `docker compose`. **Pushing to `main` deploys to production.**
+- The `db_backup` service in `docker-compose.yml` backs up Postgres to S3 every night. If you upgrade the `postgres` major version, change the `eeshugerman/postgres-backup-s3:<major>` tag to match. Never run its `restore.sh` without explicit approval.
 - Keep `Dockerfile`, `docker-compose.yml` and `next.config.js` (`output: 'standalone'`) consistent with each other.
 - If you add a third-party domain (scripts, images, iframes, API calls), update the CSP in `vercel.json` and, for images, `images.remotePatterns` in `next.config.js`.
 

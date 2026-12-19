@@ -142,6 +142,23 @@ The app runs on port `3000` behind your configured reverse proxy.
 ./backup_database.sh
 ```
 
+### Automated Backups
+
+The `db_backup` service in `docker-compose.yml` ([postgres-backup-s3](https://github.com/eeshugerman/postgres-backup-s3)) runs `pg_dump` every night at 18:00 UTC (01:00 WIB). It uploads the dump to S3-compatible storage under `money_manager_db/` and deletes dumps older than 30 days.
+
+Set these in `.env.production` on the VPS: `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY`, `BACKUP_S3_BUCKET`, `BACKUP_S3_REGION`. Set `BACKUP_S3_ENDPOINT` too for R2, Backblaze or MinIO. `BACKUP_PASSPHRASE` is optional and GPG-encrypts the dumps.
+
+```bash
+# Run a backup now (on the VPS, in ~/app/money-manager)
+docker compose --env-file .env.production exec db_backup sh backup.sh
+
+# Restore the latest backup (overwrites the current database!)
+docker compose --env-file .env.production exec db_backup sh restore.sh
+
+# Restore a specific backup
+docker compose --env-file .env.production exec db_backup sh restore.sh <timestamp>
+```
+
 ## Project Structure
 
 ```
