@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { config } from '@fortawesome/fontawesome-svg-core'
+import { SerwistProvider } from '@serwist/turbopack/react'
 import ReactQueryProvider from '@/components/Context/ReactQueryProvider'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import SectionProvider from '@/components/Context/SectionProvider'
@@ -101,21 +102,23 @@ export default async function LocaleLayout( {
           <body suppressHydrationWarning={true}
             id="myportal"
           >
-            <SessionProviderWrapper>
-              <NextIntlClientProvider>
-                <TopLoader/>
-                <Toast />
-                <div className="min-h-screen flex flex-col">
-                  <div className="max-w-7xl px-6 lg:px-8 mx-auto w-full">
-                    <MoneyManagerNavbar />
+            <SerwistProvider swUrl="/serwist/sw.js">
+              <SessionProviderWrapper>
+                <NextIntlClientProvider>
+                  <TopLoader/>
+                  <Toast />
+                  <div className="min-h-screen flex flex-col">
+                    <div className="max-w-7xl px-6 lg:px-8 mx-auto w-full">
+                      <MoneyManagerNavbar />
+                    </div>
+                    {children}
+                    <SectionProvider>
+                      <Footer />
+                    </SectionProvider>
                   </div>
-                  {children}
-                  <SectionProvider>
-                    <Footer />
-                  </SectionProvider>
-                </div>
-              </NextIntlClientProvider>
-            </SessionProviderWrapper>
+                </NextIntlClientProvider>
+              </SessionProviderWrapper>
+            </SerwistProvider>
           </body>
         </ReactQueryProvider>
       </ErrorBoundary>

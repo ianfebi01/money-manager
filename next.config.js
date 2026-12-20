@@ -1,16 +1,9 @@
 import bundleAnalyzer from '@next/bundle-analyzer'
 import createNextIntlPlugin from 'next-intl/plugin'
-import withPWAInit from 'next-pwa'
+import { withSerwist } from '@serwist/turbopack'
 
 const withBundleAnalyzer = bundleAnalyzer( {
   enabled : process.env.ANALYZE === 'true',
-} )
-
-const withPWA = withPWAInit( {
-  dest        : 'public',
-  register    : true,
-  skipWaiting : true,
-  disable     : process.env.NODE_ENV === 'development',
 } )
 
 /** @type {import('next').NextConfig} */
@@ -47,4 +40,4 @@ const nextConfig = {
 }
 
 const withNextIntl = createNextIntlPlugin( './i18n/request.tsx' )
-export default withBundleAnalyzer( withPWA( withNextIntl( nextConfig ) ) )
+export default withBundleAnalyzer( withSerwist( withNextIntl( nextConfig ) ) )
