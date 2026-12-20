@@ -16,20 +16,25 @@ export const generateValidationSchema = ( fields: IDynamicForm[] ) => {
       validations = validations.array().of(
         validations.object( {
           label : yup.string(),
-          value : yup.number()
-        } ) )
-		 else if ( field.type === 'select' && !field.select?.isMulti )
-      validations = validations.object( {
-        label : yup.string(),
-        value : yup.number()
-      } ) 
+          value : yup.number(),
+        } )
+      )
+    else if ( field.type === 'select' && !field.select?.isMulti )
+      validations = validations
+        .object( {
+          label : yup.string(),
+          value : yup.number(),
+        } )
+        .default( undefined )
     else
       validations = validations.string()
     if ( field.validation?.required ) {
-      if( field.type === 'select' && field.select?.isMulti )
-        validations = validations = validations.min( 1, ( { label }: { label: string } ) => `${label} is a required field` )
+      if ( field.type === 'select' && field.select?.isMulti )
+        validations = validations
+          .required()
+          .min( 1, ( { label }: { label: string } ) => `${label} is a required field` )
       else
-        validations = validations = validations.required()
+        validations = validations.required()
     }
     if ( field.type === 'email' ) validations = validations.email()
     if ( field.validation?.numeric )
