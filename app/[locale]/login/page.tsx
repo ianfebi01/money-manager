@@ -5,18 +5,18 @@ import { Locale } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 
 type Props = {
-  params: {
+  params: Promise<{
     locale: Locale
     slug: string
-  }
+  }>
 }
 
 export async function generateMetadata( {
-  params
+  params,
 }: {
-  params: {locale: string};
+  params: Promise<{ locale: string }>
 } ): Promise<Metadata> {
-  const { locale } = params;
+  const { locale } = await params
   const t = await getTranslations( { locale, namespace : 'pages.login' } );
 
   const path = `/${locale}/login`;

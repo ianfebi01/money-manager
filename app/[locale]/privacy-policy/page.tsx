@@ -7,9 +7,9 @@ import React from 'react'
 export async function generateMetadata( {
   params,
 }: {
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 } ): Promise<Metadata> {
-  const { locale } = params
+  const { locale } = await params
   const t = await getTranslations( { locale, namespace : 'pages.privacy' } )
 
   const path = `/${locale}/privacy`

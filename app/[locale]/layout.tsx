@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { config } from '@fortawesome/fontawesome-svg-core'
 import ReactQueryProvider from '@/components/Context/ReactQueryProvider'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
@@ -24,9 +24,9 @@ export function generateStaticParams() {
 export async function generateMetadata( {
   params,
 }: {
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 } ): Promise<Metadata> {
-  const { locale } = params
+  const { locale } = await params
 
   // Grab translations from your messages/* files
   // Adjust the namespace keys to match your files
@@ -40,7 +40,6 @@ export async function generateMetadata( {
     description  : t( 'desc' ), // localized description
     metadataBase : new URL( baseUrl ),
     manifest     : '/manifest.json',
-    themeColor   : '#222222',
     appleWebApp  : {
       capable        : true,
       statusBarStyle : 'black-translucent',
@@ -75,6 +74,10 @@ export async function generateMetadata( {
       images      : ['/icon-512x512.png'],
     },
   }
+}
+
+export const viewport: Viewport = {
+  themeColor : '#222222',
 }
 
 export default async function LocaleLayout( {

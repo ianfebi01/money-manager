@@ -22,7 +22,7 @@ type NewTx = yup.InferType<typeof transactionSchema>
 
 async function handleDELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   // Rate limit check
   const rateLimitResult = checkRateLimit( req, RATE_LIMITS.standard )
@@ -40,7 +40,8 @@ async function handleDELETE(
     )
   }
 
-  const transactionId = Number( params.id )
+  const { id } = await params
+  const transactionId = Number( id )
   if ( isNaN( transactionId ) ) {
     return addRateLimitHeaders(
       NextResponse.json( { message : 'Invalid ID' }, { status : 400 } ),
@@ -90,7 +91,7 @@ async function handleDELETE(
 
 async function handlePUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   // Rate limit check
   const rateLimitResult = checkRateLimit( req, RATE_LIMITS.standard )
@@ -108,7 +109,8 @@ async function handlePUT(
     )
   }
 
-  const transactionId = Number( params.id )
+  const { id } = await params
+  const transactionId = Number( id )
   if ( isNaN( transactionId ) ) {
     return addRateLimitHeaders(
       NextResponse.json( { message : 'Invalid ID' }, { status : 400 } ),

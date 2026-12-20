@@ -26,11 +26,11 @@ const authMiddleware = withAuth(
   }
 )
 
-export default async function middleware( req: NextRequest ): Promise<NextResponse> {
+export default async function proxy( req: NextRequest ): Promise<NextResponse> {
   const pathname = req.nextUrl.pathname
 
   // Explicitly ignore static files and api routes to prevent next-intl from returning 404
-  if (pathname.includes('.') || pathname.startsWith('/_next') || pathname.startsWith('/api')) {
+  if ( pathname.includes( '.' ) || pathname.startsWith( '/_next' ) || pathname.startsWith( '/api' ) ) {
     return NextResponse.next()
   }
 
