@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { streamText } from 'ai'
-import { createOpenAI } from '@ai-sdk/openai'
+import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import connectionPool from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import authOptions from '@/lib/authOptions'
@@ -13,9 +13,9 @@ import idMessages from '@/messages/id.json'
 import { logger } from '@/lib/logger/logger'
 import { withLogger } from '@/lib/logger/withLogger'
 
-// Create OpenAI provider instance
-const openai = createOpenAI( {
-  apiKey : process.env.OPENAI_SECRET,
+// Create Google Gemini provider instance
+const google = createGoogleGenerativeAI( {
+  apiKey : process.env.GEMINI_SECRET,
 } )
 
 // Categories translation map
@@ -180,7 +180,7 @@ Please provide a summary and insights for this month. Use Rupiah (Rp) currency f
 
     // Generate AI summary using streaming
     const result = streamText( {
-      model    : openai( 'gpt-4o-mini' ),
+      model    : google( 'gemini-3.5-flash-lite' ),
       system   : systemPrompt,
       messages : [
         {

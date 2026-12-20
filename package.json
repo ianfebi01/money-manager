@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.15",
-    "@ai-sdk/openai": "^3.0.12",
     "@emotion/react": "^11.13.3",
     "@formkit/auto-animate": "^0.8.2",
     "@fortawesome/fontawesome-svg-core": "^6.4.2",
