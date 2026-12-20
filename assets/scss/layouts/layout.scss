@@ -1,3 +1,5 @@
+@use '../abstracts/mixins' as *;
+
 .main {
     @apply flex min-h-screen flex-col items-center;
 

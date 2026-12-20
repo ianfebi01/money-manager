@@ -1,22 +1,21 @@
+@use 'sass:meta';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-// Abstracts
-@import 'abstracts/mixins';
-
 // Base
-@import './base/base.scss';
-@import './base/layout.scss';
+@include meta.load-css('./base/base');
+@include meta.load-css('./base/layout');
 
 // Components
-@import './components/button.scss';
-@import './components/react-datepicker.scss';
-@import './components/google-signin.scss';
-@import 'components/swiper';
+@include meta.load-css('./components/button');
+@include meta.load-css('./components/react-datepicker');
+@include meta.load-css('./components/google-signin');
+@include meta.load-css('./components/swiper');
 
 // Utilities
-@import 'utilities.scss';
+@include meta.load-css('./utilities');
 
 
 
