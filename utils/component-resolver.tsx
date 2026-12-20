@@ -5,7 +5,7 @@ import SectionProvider from '@/components/Context/SectionProvider'
 export default function componentResolver(
   section: any,
   index: number
-): ReactElement {
+): ReactElement<any> {
   // Component names do look like 'category.component-name' => lowercase and kebap case
   const names: string[] = section.__component.split( '.' )
 

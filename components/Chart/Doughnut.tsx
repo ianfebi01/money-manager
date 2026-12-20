@@ -3,7 +3,7 @@ import formatCurency from '@/utils/format-curency'
 import { ApexOptions } from 'apexcharts'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useAnimation, motion, easeInOut } from 'framer-motion'
 
 const ReactApexChart = dynamic( () => import( 'react-apexcharts' ), { ssr : false } )
@@ -13,119 +13,111 @@ interface Props {
   categories: string[]
 }
 
+function generateShades( hex: string, count: number ) {
+  const lighten = ( col: string, amt: number ) => {
+    let [r, g, b] = col.match( /\w\w/g )?.map( ( c ) => parseInt( c, 16 ) ) || [
+      0, 0, 0,
+    ]
+    // Cap RGB values to maintain orange hue (max ~#ffc896)
+    r = Math.min( 255, r + amt )
+    g = Math.min( 200, g + amt )
+    b = Math.min( 150, b + amt )
+
+    return `#${[r, g, b]
+      .map( ( c ) => c.toString( 16 ).padStart( 2, '0' ) )
+      .join( '' )}`
+  }
+
+  const shades = []
+  for ( let i = 0; i < count; i++ ) {
+    shades.push( lighten( hex, i * 20 ) )
+  }
+
+  return shades
+}
+
 const Doughnut = ( { series, categories }: Props ) => {
   const t = useTranslations( 'mm_categories' )
   const animationControl = useAnimation()
 
-  function generateShades( hex: string, count: number ) {
-    const lighten = ( col: string, amt: number ) => {
-      let [r, g, b] = col.match( /\w\w/g )?.map( ( c ) => parseInt( c, 16 ) ) || [
-        0, 0, 0,
-      ]
-      // Cap RGB values to maintain orange hue (max ~#ffc896)
-      r = Math.min( 255, r + amt )
-      g = Math.min( 200, g + amt )
-      b = Math.min( 150, b + amt )
+  const chartSeries = useMemo( () => series || [], [series] )
 
-      return `#${[r, g, b]
-        .map( ( c ) => c.toString( 16 ).padStart( 2, '0' ) )
-        .join( '' )}`
-    }
+  const chartOptions = useMemo<ApexOptions>( () => {
+    const generatedShades = generateShades(
+      '#F26B50',
+      chartSeries.length > 0 ? chartSeries.length : 10
+    )
 
-    const shades = []
-    for ( let i = 0; i < count; i++ ) {
-      shades.push( lighten( hex, i * 20 ) )
-    }
-
-    return shades
-  }
-
-  const coralShades = generateShades( '#F26B50', 10 )
-
-  const [chartOptions, setChartOptions] = useState<ApexOptions>( {
-    theme : { mode : 'dark' },
-    chart : {
-      type       : 'donut' as const,
-      toolbar    : { show : false },
-      background : 'transparent',
-    },
-    tooltip : {
-      style : {
-        fontSize : '12px',
+    return {
+      theme : { mode : 'dark' },
+      chart : {
+        type       : 'donut' as const,
+        toolbar    : { show : false },
+        background : 'transparent',
       },
-      y : {
-        title : {
-          formatter : function ( val, opts ) {
-            return `${t( categories?.[opts.seriesIndex] )}: `
+      tooltip : {
+        style : {
+          fontSize : '12px',
+        },
+        y : {
+          title : {
+            formatter : function ( val, opts ) {
+              return `${t( categories?.[opts.seriesIndex] )}: `
+            },
           },
-        },
-        formatter : function ( value: number ) {
-          return formatCurency( value, 'IDRK' )
-        },
-      },
-    },
-    stroke : {
-      show : false,
-    },
-    states : {
-      hover : {
-        filter : { type : 'none' },
-      },
-      active : {
-        allowMultipleDataPointsSelection : false,
-        filter                           : { type : 'none' },
-      },
-    },
-    legend : {
-      show : false,
-    },
-    colors      : [...coralShades],
-    plotOptions : {
-      pie : {
-        expandOnClick : false,
-        donut         : {
-          size   : '65%',
-          labels : {
-            show : false,
+          formatter : function ( value: number ) {
+            return formatCurency( value, 'IDRK' )
           },
         },
       },
-    },
-    dataLabels : {
-      enabled : true,
-      style   : {
-        fontSize   : '12px',
-        fontWeight : 400,
-        colors     : ['#fff'],
+      stroke : {
+        show : false,
       },
-      dropShadow : {
-        enabled : false,
-      },
-    },
-  } )
-
-  const [chartSeries, setChartSeries] = useState<number[]>( series || [] )
-
-  // Update series & options reactively
-  useEffect( () => {
-    if ( series?.length > 0 ) {
-      const generatedShades = generateShades( '#F26B50', series.length )
-      setChartSeries( [...series] )
-      setChartOptions( ( prev ) => ( {
-        ...prev,
-        xaxis : {
-          ...prev.xaxis,
-          categories :
-            categories.length < 4 ? [...categories, '', ''] : categories,
+      states : {
+        hover : {
+          filter : { type : 'none' },
         },
-        colors : [...generatedShades],
-      } ) )
+        active : {
+          allowMultipleDataPointsSelection : false,
+          filter                           : { type : 'none' },
+        },
+      },
+      legend : {
+        show : false,
+      },
+      colors      : [...generatedShades],
+      plotOptions : {
+        pie : {
+          expandOnClick : false,
+          donut         : {
+            size   : '65%',
+            labels : {
+              show : false,
+            },
+          },
+        },
+      },
+      dataLabels : {
+        enabled : true,
+        style   : {
+          fontSize   : '12px',
+          fontWeight : 400,
+          colors     : ['#fff'],
+        },
+        dropShadow : {
+          enabled : false,
+        },
+      },
+      xaxis : {
+        categories :
+          categories.length < 4 ? [...categories, '', ''] : categories,
+      },
     }
-  }, [series, categories] )
+  }, [chartSeries, categories, t] )
 
   useEffect( () => {
     animationControl.start( 'visible' )
-  }, [] )
+  }, [animationControl] )
 
   return (
     <div className="flex flex-col md:flex-row items-center md:items-start gap-4">

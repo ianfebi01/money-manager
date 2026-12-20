@@ -2,7 +2,6 @@
 import Spinner from '@/components/Icons/Spinner'
 import { ITransaction } from '@/types/api/transaction'
 import dynamic from 'next/dynamic'
-import { useEffect, useState } from 'react'
 
 const EditTransactionModal = dynamic(
   () => import( './EditTransactionModal' ),
@@ -23,15 +22,7 @@ interface Props {
 }
 
 const EditTransaction = ( props: Props ) => {
-  const [hasOpened, setHasOpened] = useState( false )
-
-  useEffect( () => {
-    if ( props.isOpen ) {
-      setHasOpened( true )
-    }
-  }, [props.isOpen] )
-
-  if ( !hasOpened ) return null
+  if ( !props.isOpen && !props.initialValue ) return null
 
   return <EditTransactionModal {...props} />
 }

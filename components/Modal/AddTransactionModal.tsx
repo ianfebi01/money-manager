@@ -131,7 +131,7 @@ const AddTransactionModal = ( { isOpen, setIsOpen }: Props ) => {
       resetForm()
       setIsOpen( false )
       setLoading( false )
-    } catch ( error ) {
+    } catch {
       setLoading( false )
     }
   }
@@ -222,7 +222,7 @@ const AddTransactionModal = ( { isOpen, setIsOpen }: Props ) => {
         setAiText( '' ) // Clear input after successful parse
         toast.success( t( 'toast.transactions_parsed' ) || `${data.transactions.length} transaction(s) parsed` )
       }
-    } catch ( error ) {
+    } catch {
       toast.error( t( 'toast.error_parsing' ) || 'Failed to parse transaction' )
     } finally {
       setAiLoading( false )
@@ -275,7 +275,7 @@ const AddTransactionModal = ( { isOpen, setIsOpen }: Props ) => {
         setTransactions( ( prev ) => [...prev, ...newTransactions] )
         toast.success( t( 'toast.transactions_parsed' ) || `${data.transactions.length} transaction(s) parsed from image` )
       }
-    } catch ( error ) {
+    } catch {
       toast.error( t( 'toast.error_parsing' ) || 'Failed to parse image' )
     } finally {
       setAiLoading( false )

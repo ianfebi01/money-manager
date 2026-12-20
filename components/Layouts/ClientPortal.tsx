@@ -13,6 +13,7 @@ const ClientPortal = ( { children, selector, show = true }: ClientPortalInterfac
   const [mounted, setMounted] = useState( false )
 
   useEffect( () => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- portals can only render after hydration
     setMounted( true )
   }, [] )
 

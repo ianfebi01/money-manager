@@ -139,7 +139,9 @@ const TextLeftImageRight: React.FC<Props> = ( {
         }}
       >
         <div
-          ref={( el ) => ( itemsRef.current[0] = el )}
+          ref={( el ) => {
+            itemsRef.current[0] = el
+          }}
           className={cn( 'flex items-center', {
             'md:basis-[calc(50%-1rem)]' :
               !fullWidthBgImage && !['image', 'content'].includes( biggerColumn ),
@@ -192,7 +194,9 @@ const TextLeftImageRight: React.FC<Props> = ( {
 
         {!fullWidthBgImage && (
           <div
-            ref={( el ) => ( itemsRef.current[1] = el )}
+            ref={( el ) => {
+              itemsRef.current[1] = el
+            }}
             className={cn( {
               'md:basis-[calc(50%-1rem)] lg:aspect-[1/0.7]' :
                 !['image', 'content'].includes( biggerColumn ) && !fullWidth,

@@ -89,7 +89,9 @@ const FeaturedFeature = ( { deferAnimation = true }: Props ) => {
       </h2>
       <div className="flex flex-col md:grid md:grid-cols-2 gap-8 mt-12">
         <div
-          ref={( el ) => ( itemsRef.current[0] = el )}
+          ref={( el ) => {
+            itemsRef.current[0] = el
+          }}
           className="bg-dark-secondary flex flex-col justify-between h-full rounded-lg border border-dark-secondary overflow-hidden"
         >
           <div className="p-6">
@@ -110,7 +112,10 @@ const FeaturedFeature = ( { deferAnimation = true }: Props ) => {
             />
           </div>
         </div>
-        <div ref={( el ) => ( itemsRef.current[1] = el )}
+        <div
+          ref={( el ) => {
+            itemsRef.current[1] = el
+          }}
           className="bg-dark-secondary flex flex-col justify-between h-full rounded-lg border border-dark-secondary overflow-hidden"
         >
           <div className="p-6">

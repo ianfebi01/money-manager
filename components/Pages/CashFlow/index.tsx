@@ -10,7 +10,7 @@ import {
   faChevronRight,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useState, useCallback, useEffect, lazy, Suspense } from 'react'
+import { useState, useCallback, useSyncExternalStore, lazy, Suspense } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslations } from 'next-intl'
 import { Switch } from '@headlessui/react'
@@ -21,6 +21,44 @@ const TransactionTable = lazy( () => import( './TransactionTable' ) )
 const TransactionCards = lazy( () => import( './TransactionCards' ) )
 
 const VIEW_KEY = 'cashflow_view_mode'
+const VIEW_EVENT = 'cashflow-view-mode-change'
+
+type ViewMode = 'table' | 'cards'
+
+function subscribeViewMode( onStoreChange: () => void ) {
+  window.addEventListener( 'storage', onStoreChange )
+  window.addEventListener( VIEW_EVENT, onStoreChange )
+
+  return () => {
+    window.removeEventListener( 'storage', onStoreChange )
+    window.removeEventListener( VIEW_EVENT, onStoreChange )
+  }
+}
+
+function getViewModeSnapshot(): ViewMode {
+  return localStorage.getItem( VIEW_KEY ) === 'cards' ? 'cards' : 'table'
+}
+
+function getServerViewModeSnapshot(): ViewMode {
+  return 'table'
+}
+
+function subscribeHydration() {
+  return () => {}
+}
+
+function getHydratedSnapshot() {
+  return true
+}
+
+function getServerHydratedSnapshot() {
+  return false
+}
+
+function setStoredViewMode( mode: ViewMode ) {
+  localStorage.setItem( VIEW_KEY, mode )
+  window.dispatchEvent( new Event( VIEW_EVENT ) )
+}
 
 const CashFlow = () => {
   const t = useTranslations()
@@ -83,7 +121,7 @@ const CashFlow = () => {
       }
       setDeleteIsLoading( false )
       setDeleteWarningAlert( false )
-    } catch ( error ) {
+    } catch {
       setDeleteWarningAlert( false )
       setDeleteIsLoading( false )
       toast.error( 'Failed to delete transaction' )
@@ -102,37 +140,17 @@ const CashFlow = () => {
     setEditData( item )
   }
 
-  // View mode state
-  const [viewMode, setViewMode] = useState<'table' | 'cards'>( 'table' )
-  const [hydrated, setHydrated] = useState( false )
-
-  // On mount, sync viewMode from localStorage
-  useEffect( () => {
-    if ( typeof window !== 'undefined' ) {
-      const stored = localStorage.getItem( VIEW_KEY ) as 'table' | 'cards' | null
-      if ( stored ) setViewMode( stored )
-      setHydrated( true )
-    }
-  }, [] )
-
-  // Sync view mode to localStorage
-  useEffect( () => {
-    if ( typeof window !== 'undefined' ) {
-      localStorage.setItem( VIEW_KEY, viewMode )
-    }
-  }, [viewMode] )
-
-  // Sync view mode from localStorage on storage event
-  useEffect( () => {
-    const syncView = ( e: StorageEvent ) => {
-      if ( e.key === VIEW_KEY && e.newValue ) {
-        setViewMode( e.newValue as 'table' | 'cards' )
-      }
-    }
-    window.addEventListener( 'storage', syncView )
-
-    return () => window.removeEventListener( 'storage', syncView )
-  }, [] )
+  // View mode is persisted in localStorage and shared across tabs
+  const viewMode = useSyncExternalStore(
+    subscribeViewMode,
+    getViewModeSnapshot,
+    getServerViewModeSnapshot
+  )
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    getHydratedSnapshot,
+    getServerHydratedSnapshot
+  )
 
   return (
     <div>
@@ -170,7 +188,7 @@ const CashFlow = () => {
             <Switch
               checked={viewMode === 'cards'}
               onChange={() =>
-                setViewMode( viewMode === 'cards' ? 'table' : 'cards' )
+                setStoredViewMode( viewMode === 'cards' ? 'table' : 'cards' )
               }
               className={cn(
                 'relative inline-flex h-6 w-11 items-center rounded-full border border-transparent transition-default',

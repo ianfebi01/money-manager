@@ -1,10 +1,24 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 interface MyPosYProps {
   myposy?: number
   winheight?: number
+}
+
+function subscribeResize( onStoreChange: () => void ) {
+  window.addEventListener( 'resize', onStoreChange )
+
+  return () => window.removeEventListener( 'resize', onStoreChange )
+}
+
+function getWinHeight() {
+  return window.innerHeight
+}
+
+function getServerWinHeight() {
+  return 0
 }
 
 const SectionProvider = ( {
@@ -13,27 +27,30 @@ const SectionProvider = ( {
   children: React.ReactElement<MyPosYProps>[] | React.ReactElement<MyPosYProps>
 } ) => {
   const [myPosY, setMyPosY] = useState<number>( 0 )
-  const [winHeight, setWinHeight] = useState<number>( 0 )
+  const winHeight = useSyncExternalStore(
+    subscribeResize,
+    getWinHeight,
+    getServerWinHeight
+  )
 
   const sectionRef = useRef<HTMLDivElement>( null )
 
+  const handleScroll = useCallback( () => {
+    if ( sectionRef.current ) {
+      const { top } = sectionRef.current.getBoundingClientRect()
+      setMyPosY( top )
+    }
+  }, [] )
+
   useEffect( () => {
     // Add event listener when component mounts
-    setWinHeight( window.innerHeight )
     window.addEventListener( 'scroll', handleScroll )
 
     // Cleanup function to remove event listener
     return () => {
       window.removeEventListener( 'scroll', handleScroll )
     }
-  }, [] )
-
-  function handleScroll() {
-    if ( sectionRef.current ) {
-      const { top } = sectionRef.current?.getBoundingClientRect() as DOMRect
-      setMyPosY( top )
-    }
-  }
+  }, [handleScroll] )
 
   return (
     <div ref={sectionRef}>
