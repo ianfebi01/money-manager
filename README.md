@@ -13,7 +13,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-14-black?logo=next.js" alt="Next.js 14">
+  <img src="https://img.shields.io/badge/Next.js-16-black?logo=next.js" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react" alt="React 19">
   <img src="https://img.shields.io/badge/TypeScript-5-blue?logo=typescript" alt="TypeScript">
   <img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql" alt="PostgreSQL 16">
   <img src="https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss" alt="Tailwind CSS 3">
@@ -30,7 +31,7 @@
 - **Google Authentication** -- Secure sign-in via NextAuth.js with Google OAuth.
 - **Multi-Language** -- Full English and Bahasa Indonesia support via next-intl.
 - **Dark Mode** -- Automatic theme detection with manual toggle.
-- **PWA Support** -- Installable on mobile and desktop for offline access.
+- **PWA Support** -- Installable on mobile and desktop with offline fallback via Serwist.
 - **AI-Powered Insights** -- Summaries and suggestions via Vercel AI SDK.
 - **Full-Text Search** -- Instant transaction search with Meilisearch.
 - **Data Export** -- Export reports to Excel (ExcelJS).
@@ -39,7 +40,7 @@
 
 | Layer | Technology |
 |---|---|
-| **Framework** | [Next.js 14](https://nextjs.org/) (App Router) |
+| **Framework** | [Next.js 16](https://nextjs.org/) (App Router) - [React 19](https://react.dev/) |
 | **Language** | [TypeScript](https://www.typescriptlang.org/) |
 | **Database** | [PostgreSQL 16](https://www.postgresql.org/) (raw SQL via `pg`) |
 | **Authentication** | [NextAuth.js](https://next-auth.js.org/) (Google OAuth) |
@@ -51,8 +52,9 @@
 | **Search** | [Meilisearch](https://www.meilisearch.com/) (via react-instantsearch) |
 | **AI** | [Vercel AI SDK](https://sdk.vercel.ai/) |
 | **i18n** | [next-intl](https://next-intl-docs.vercel.app/) |
-| **PWA** | [next-pwa](https://github.com/shadowwalker/next-pwa) |
-| **Rich Text** | [React Quill](https://github.com/zenoamaro/react-quill) - [Marked](https://marked.js.org/) |
+| **PWA** | [Serwist](https://serwist.pages.dev/) (`@serwist/turbopack`) |
+| **Rich Text** | [Marked](https://marked.js.org/) - [highlight.js](https://highlightjs.org/) |
+| **Testing** | [Vitest](https://vitest.dev/) - [Testing Library](https://testing-library.com/) - jsdom |
 | **Containerization** | [Docker](https://www.docker.com/) - Docker Compose |
 | **Package Manager** | [pnpm](https://pnpm.io/) |
 
@@ -79,7 +81,7 @@ The application is containerized and deployed behind a reverse proxy on a VPS. T
 
 ### Prerequisites
 
-- **Node.js** 18+
+- **Node.js** 22+ (20.9+ minimum for Next.js 16)
 - **pnpm** 9+
 - **Docker** & Docker Compose (for production-like environment)
 - **PostgreSQL** 16 (local or via Docker)
@@ -89,18 +91,21 @@ The application is containerized and deployed behind a reverse proxy on a VPS. T
 Copy the example file and edit with your credentials:
 
 ```bash
-cp .env.example .env
+cp .env.example .env.local
 ```
 
 Required variables:
 
 | Variable | Description |
 |---|---|
-| `DATABASE_URL` | PostgreSQL connection string |
+| `POSTGRES_URL` | PostgreSQL connection string (or set `POSTGRES_USER`, `POSTGRES_HOST`, `POSTGRES_PASSWORD`, `POSTGRES_DATABASE`, `POSTGRES_PORT`) |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
 | `NEXTAUTH_SECRET` | NextAuth secret (generate with `openssl rand -base64 32`) |
 | `NEXTAUTH_URL` | Canonical URL of the site (e.g. `http://localhost:3000`) |
+| `GEMINI_SECRET` | Google Gemini API key for AI features |
+
+Optional variables include `LOG_LEVEL`, `LOG_DIR`, `LOG_TO_FILE`, `SLOW_REQUEST_MS` and `ANALYZE`.
 
 ### Development
 
@@ -119,6 +124,24 @@ pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Testing
+
+Unit tests use Vitest, Testing Library and jsdom, and live in `__tests__/`.
+
+```bash
+# Run tests once
+pnpm test
+
+# Run tests in watch mode
+pnpm test:watch
+
+# Lint (ESLint 9 flat config)
+pnpm lint
+
+# Production build (includes type-checking)
+pnpm build
+```
 
 ### Production (Docker)
 
@@ -163,9 +186,12 @@ docker compose --env-file .env.production exec db_backup sh restore.sh <timestam
 
 ```
 money-manager/
-├── app/                    # Next.js App Router pages & API routes
+├── app/                    # Next.js 16 App Router pages & API routes
 │   ├── [locale]/           # Localized routes (en / id)
-│   └── api/                # API handlers (auth, transactions, categories, AI)
+│   ├── api/                # API handlers (auth, transactions, categories, AI)
+│   ├── serwist/[path]/     # Serwist service worker route
+│   ├── sw.ts               # Service worker source
+│   └── ~offline/           # PWA offline fallback page
 ├── components/             # Reusable UI components
 │   ├── Buttons/
 │   ├── Cards/
@@ -180,9 +206,14 @@ money-manager/
 ├── i18n/                   # Internationalization config
 ├── messages/               # Translation JSON files (en.json, id.json)
 ├── public/                 # Static assets & PWA manifest
+├── __tests__/              # Vitest unit tests
 ├── types/                  # TypeScript type definitions
 ├── utils/                  # Helper functions
 ├── scripts/                # DB init & env loader scripts
+├── proxy.ts                # Next 16 auth + i18n request proxy
+├── eslint.config.mjs       # ESLint 9 flat config
+├── next.config.js          # Next.js + Serwist + next-intl config
+├── vitest.config.ts        # Vitest configuration
 ├── docker-compose.yml      # Production Docker Compose
 ├── docker-compose.dev.yml  # Development database only
 └── Dockerfile              # Multi-stage production build

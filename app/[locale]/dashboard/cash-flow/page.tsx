@@ -4,10 +4,10 @@ import { Locale } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 
 type Props = {
-  params: {
+  params: Promise<{
     locale: Locale
     slug: string
-  }
+  }>
 }
 
 export default async function PageMoneyManagerCashFlow( { params }: Props ) {

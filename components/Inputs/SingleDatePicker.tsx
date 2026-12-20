@@ -1,7 +1,6 @@
 'use client'
 import {
   useState,
-  useEffect,
   useMemo,
   createElement,
   FunctionComponent,
@@ -35,7 +34,7 @@ interface Props {
   position?: Placement
   isTableFilter?: boolean
   handleCommitted?: ( val: Date | null ) => void
-  boundaryRef?: React.RefObject<HTMLElement>
+  boundaryRef?: React.RefObject<HTMLElement | null>
 }
 
 const SingleDatePicker = ( {
@@ -54,12 +53,7 @@ const SingleDatePicker = ( {
 
   const dateLocale = locale === 'id' ? id : enUS
 
-  const [state, setState] = useState<Date | null>( null )
-
-  useEffect( () => {
-    setState( value )
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [] )
+  const [state, setState] = useState<Date | null>( value )
 
   const handleChange = ( newDate: Date | null ) => {
     setState( newDate ) // No need for an endDate in single date picker
@@ -103,7 +97,8 @@ const SingleDatePicker = ( {
         options : {
           boundary :
             typeof window !== 'undefined'
-              ?  boundaryRef?.current || ( document.body as Element )
+              // eslint-disable-next-line react-hooks/refs -- popper reads the boundary ref when the popover opens
+              ? boundaryRef?.current || ( document.body as Element )
               : undefined,
         },
       },

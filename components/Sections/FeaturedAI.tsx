@@ -107,7 +107,9 @@ const FeaturedAI = ( { deferAnimation = true }: Props ) => {
       >
         {/* Floating sparkles decoration */}
         <div
-          ref={( el ) => ( sparklesRef.current[0] = el )}
+          ref={( el ) => {
+            sparklesRef.current[0] = el
+          }}
           className="absolute -top-4 left-[10%] text-orange/40 hidden md:block"
         >
           <FontAwesomeIcon icon={faWandMagicSparkles}
@@ -115,7 +117,9 @@ const FeaturedAI = ( { deferAnimation = true }: Props ) => {
           />
         </div>
         <div
-          ref={( el ) => ( sparklesRef.current[1] = el )}
+          ref={( el ) => {
+            sparklesRef.current[1] = el
+          }}
           className="absolute -top-8 right-[15%] text-orange/30 hidden md:block"
         >
           <FontAwesomeIcon icon={faWandMagicSparkles}
@@ -123,7 +127,9 @@ const FeaturedAI = ( { deferAnimation = true }: Props ) => {
           />
         </div>
         <div
-          ref={( el ) => ( sparklesRef.current[2] = el )}
+          ref={( el ) => {
+            sparklesRef.current[2] = el
+          }}
           className="absolute top-1/3 -right-4 text-orange/20 hidden md:block"
         >
           <FontAwesomeIcon icon={faWandMagicSparkles}

@@ -6,7 +6,7 @@ import DropdownSelect from '../Inputs/DropdownSelect'
 import DropdownCategories from '../Inputs/DropdownCategories'
 import AutocompleteTextField from '../Inputs/AutocompleteTextField'
 import { useTranslations } from 'next-intl'
-import { LegacyRef, ReactNode } from 'react'
+import { Ref, ReactNode } from 'react'
 
 export interface ITransactionFormData {
   type: 'expense' | 'income' | string
@@ -19,7 +19,7 @@ interface TransactionFormProps {
   form: ITransactionFormData
   onChange: ( value: string | number | IOptions, name: string ) => void
   isOpen: boolean
-  containerRef?: LegacyRef<HTMLDivElement>
+  containerRef?: Ref<HTMLDivElement>
   children?: ReactNode
   autoFocusAmount?: boolean
 }

@@ -1,5 +1,6 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { config } from '@fortawesome/fontawesome-svg-core'
+import { SerwistProvider } from '@serwist/turbopack/react'
 import ReactQueryProvider from '@/components/Context/ReactQueryProvider'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import SectionProvider from '@/components/Context/SectionProvider'
@@ -24,9 +25,9 @@ export function generateStaticParams() {
 export async function generateMetadata( {
   params,
 }: {
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 } ): Promise<Metadata> {
-  const { locale } = params
+  const { locale } = await params
 
   // Grab translations from your messages/* files
   // Adjust the namespace keys to match your files
@@ -40,7 +41,6 @@ export async function generateMetadata( {
     description  : t( 'desc' ), // localized description
     metadataBase : new URL( baseUrl ),
     manifest     : '/manifest.json',
-    themeColor   : '#222222',
     appleWebApp  : {
       capable        : true,
       statusBarStyle : 'black-translucent',
@@ -77,6 +77,10 @@ export async function generateMetadata( {
   }
 }
 
+export const viewport: Viewport = {
+  themeColor : '#222222',
+}
+
 export default async function LocaleLayout( {
   children,
   params,
@@ -98,21 +102,23 @@ export default async function LocaleLayout( {
           <body suppressHydrationWarning={true}
             id="myportal"
           >
-            <SessionProviderWrapper>
-              <NextIntlClientProvider>
-                <TopLoader/>
-                <Toast />
-                <div className="min-h-screen flex flex-col">
-                  <div className="max-w-7xl px-6 lg:px-8 mx-auto w-full">
-                    <MoneyManagerNavbar />
+            <SerwistProvider swUrl="/serwist/sw.js">
+              <SessionProviderWrapper>
+                <NextIntlClientProvider>
+                  <TopLoader/>
+                  <Toast />
+                  <div className="min-h-screen flex flex-col">
+                    <div className="max-w-7xl px-6 lg:px-8 mx-auto w-full">
+                      <MoneyManagerNavbar />
+                    </div>
+                    {children}
+                    <SectionProvider>
+                      <Footer />
+                    </SectionProvider>
                   </div>
-                  {children}
-                  <SectionProvider>
-                    <Footer />
-                  </SectionProvider>
-                </div>
-              </NextIntlClientProvider>
-            </SessionProviderWrapper>
+                </NextIntlClientProvider>
+              </SessionProviderWrapper>
+            </SerwistProvider>
           </body>
         </ReactQueryProvider>
       </ErrorBoundary>

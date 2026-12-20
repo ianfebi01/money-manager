@@ -148,7 +148,9 @@ const ScrolledImages = () => {
       >
         {images.map( ( item, index ) => (
           <div
-            ref={( el ) => ( imagesRef.current[index] = el )}
+            ref={( el ) => {
+              imagesRef.current[index] = el
+            }}
             key={index}
             className={cn(
               'relative overflow-hidden rounded-xl border bg-dark border-dark-secondary shrink-0 mr-4 md:mr-14',

@@ -36,6 +36,7 @@ const EditTransactionModal = ( { isOpen, setIsOpen, initialValue }: Props ) => {
 
   useEffect( () => {
     if ( isOpen && initialValue ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sync the form when the modal opens for a transaction
       setForm( {
         type        : initialValue?.type,
         amount      : initialValue?.amount,
@@ -45,7 +46,6 @@ const EditTransactionModal = ( { isOpen, setIsOpen, initialValue }: Props ) => {
 
       if ( initialValue?.date ) setSharedDate( new Date( initialValue?.date ) )
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialValue] )
 
   const handleChange = ( value: string | number | IOptions, name: string ) => {
@@ -96,7 +96,7 @@ const EditTransactionModal = ( { isOpen, setIsOpen, initialValue }: Props ) => {
         resetForm()
         setIsOpen( false )
         setLoading( false )
-      } catch ( error ) {
+      } catch {
         setLoading( false )
       }
     }

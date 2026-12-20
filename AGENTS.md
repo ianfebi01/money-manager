@@ -4,15 +4,16 @@ Rules and conventions for AI agents (and humans) working on **Money Manager**, a
 
 ## Stack at a glance
 
-- **Next.js 14** (App Router), **React 18**, **TypeScript 5.2** (`strict: true`)
+- **Next.js 16** (App Router), **React 19**, **TypeScript 5.9** (`strict: true`)
 - **PostgreSQL 16** with raw SQL through `pg` (`lib/db.ts`). There is no ORM.
-- **NextAuth v4** (Google OAuth): `lib/authOptions.ts`, `middleware.ts`
+- **NextAuth v4** (Google OAuth): `lib/authOptions.ts`, `proxy.ts`
 - **next-intl v4**: locales `en` (default) and `id`
 - **TanStack React Query v5** + **axios** for client data fetching
 - **Formik + Yup** for forms and API validation, **Zod** for AI structured output
 - **Tailwind CSS 3** + SCSS (`assets/scss`) + Headless UI
 - **Vercel AI SDK** with Google Gemini (`@ai-sdk/google`)
-- **pino** for logging, **next-pwa** for PWA
+- **pino** for logging, **Serwist** (`@serwist/turbopack`) for PWA
+- **Vitest 5 + Testing Library + jsdom** for unit tests
 - Package manager: **pnpm** (`packageManager: pnpm@9.15.2`). Don't use npm or yarn, and don't commit other lockfiles.
 
 ## Commands
@@ -22,17 +23,21 @@ Rules and conventions for AI agents (and humans) working on **Money Manager**, a
 | Dev server | `pnpm dev` |
 | Dev over HTTPS (speech recognition, PWA on device) | `pnpm dev:https` |
 | Build | `pnpm build` |
-| Lint | `pnpm lint` |
+| Lint | `pnpm lint` (runs `eslint .`) |
+| Test | `pnpm test` (Vitest single run; `pnpm test:watch` while developing) |
 | Init DB schema | `pnpm init:db` (runs `scripts/init-db.ts`) |
 | Bundle analysis | `ANALYZE=true pnpm build` |
 
-There is no test suite. Check changes with `pnpm lint` and `pnpm build` (type check).
+Tests live in `__tests__/` and run with Vitest + Testing Library + jsdom (`vitest.config.ts`, `vitest.setup.ts`). Check changes with `pnpm lint`, `pnpm test`, and `pnpm build` (type check).
 
 ## Project layout
 
 ```
 app/[locale]/        Localized pages (dashboard, cash-flow, login, privacy-policy)
 app/api/             Route handlers (NOT localized)
+app/serwist/[path]/  Serwist service worker route (generated SW)
+app/sw.ts            Service worker source
+app/~offline/        PWA offline fallback page
 components/          UI, grouped by kind: Buttons/, Inputs/, Modal/, Pages/<Feature>/, Context/, Chart/, ...
 lib/                 Server and shared logic: db, authOptions, rateLimit, logger/, hooks/, validation/
 lib/hooks/api/       React Query hooks per domain (cashFlow.ts, dashboard.ts, ...)
@@ -42,14 +47,16 @@ i18n/                next-intl routing, navigation, request config
 messages/            Translation files: en.json, id.json
 assets/scss/         Global SCSS (abstracts/base/components/layouts)
 scripts/             init-db.ts, load-env.ts
+__tests__/           Vitest unit tests (mirrors source folders)
+proxy.ts             Next 16 auth + i18n request proxy (replaces middleware.ts)
 ```
 
 - Import with the `@/` alias (`@/lib/db`, `@/components/...`), not long relative paths.
 - Component files use PascalCase (`TransactionForm.tsx`). Utility files use kebab-case (`format-curency.ts`). Hooks use `useXxx.ts`.
 
-## Code style (enforced by `.eslintrc.json`)
+## Code style (enforced by flat config `eslint.config.mjs`)
 
-The style is unusual, so follow it exactly. ESLint fixes on save in VS Code; Prettier format-on-save is **off**.
+The style is unusual, so follow it exactly. ESLint 9 flat config runs via `pnpm lint` (`eslint .`); `build-script/**` is ignored. ESLint fixes on save in VS Code; Prettier format-on-save is **off**.
 
 - **2-space indent**, no semicolons (match the surrounding file), single quotes.
 - **Spaces inside parentheses**: `foo( a, b )`, `if ( x ) {`, `useState( 0 )`. (`space-in-parens: always`)
@@ -71,8 +78,9 @@ The style is unusual, so follow it exactly. ESLint fixes on save in VS Code; Pre
 
 ## Routing, auth and i18n
 
-- Every page lives under `app/[locale]/`. API routes live under `app/api/` and are excluded from the i18n middleware.
-- Public pages are listed in `middleware.ts` (`publicPages = ['/', '/login', '/privacy-policy']`). Everything else requires a NextAuth token. Add a page to that list **only** if it must be public.
+- Every page lives under `app/[locale]/`. API routes live under `app/api/` and are excluded from the i18n proxy.
+- Next 16 uses `proxy.ts` instead of `middleware.ts`. Public pages are listed there (`publicPages = ['/', '/login', '/privacy-policy']`). Everything else requires a NextAuth token. Add a page to that list **only** if it must be public.
+- In Next 16 page/layout/route handler props, dynamic `params` (and page `searchParams`) are Promises: type them as `Promise<...>` and `await` them.
 - For locale-aware navigation, use `Link`, `redirect`, `useRouter`, `usePathname` from `@/i18n/navigation`, not from `next/link` or `next/navigation`.
 - **All user-facing text goes through next-intl** (`useTranslations` / `getTranslations`). When you add a key, add it to **both** `messages/en.json` and `messages/id.json` with the same structure.
 
@@ -105,7 +113,7 @@ Every handler follows this pattern. Copy it from an existing route such as `app/
 
 - Server code: `import { logger } from '@/lib/logger/logger'`, then `logger.error( { err }, 'message' )`.
 - The logger redacts secrets (password, token, cookie, authorization, ...). Never log query strings, tokens or raw request bodies that contain credentials.
-- `pino` must stay in `experimental.serverComponentsExternalPackages` in `next.config.js`.
+- `pino` must stay in `serverExternalPackages` in `next.config.js`.
 
 ## Client data fetching
 
@@ -122,6 +130,7 @@ Every handler follows this pattern. Copy it from an existing route such as `app/
 - **Code-split heavy or client-only modules** with `next/dynamic`. Examples: ApexCharts (`{ ssr: false }`) and the transaction modals.
 - Forms use Formik with the field wrappers in `components/Inputs/` (`FormikField`, `WithFormik/*`).
 - Sanitize any rendered HTML or Markdown with `utils/sanitize.ts` / `components/Parsers/Markdown.tsx`.
+- PWA is powered by Serwist (`@serwist/turbopack`): worker source `app/sw.ts`, route `app/serwist/[path]/route.ts`, offline fallback `app/~offline/page.tsx`, and `SerwistProvider` in `app/[locale]/layout.tsx`. The generated `/serwist/sw.js` is not committed.
 
 ## AI features
 
@@ -151,7 +160,26 @@ Every handler follows this pattern. Copy it from an existing route such as `app/
 ## Before you finish
 
 - [ ] `pnpm lint` passes (no `console`, spacing and alignment rules followed)
+- [ ] `pnpm test` passes (add/update unit tests in `__tests__/` for changed behavior)
 - [ ] `pnpm build` passes (types OK)
 - [ ] New UI strings are in both `messages/en.json` and `messages/id.json`
 - [ ] New API routes: `withLogger`, rate limit, session check, user scoping, parameterized SQL
 - [ ] No secrets, `.env*` files or DB dumps staged
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

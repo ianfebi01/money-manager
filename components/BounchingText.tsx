@@ -38,7 +38,9 @@ const BouncingText = ( { text, y }: {text: string, y?: number} ) => {
       {text.split( '' ).map( ( char, i ) => (
         <span
           key={i}
-          ref={( el ) => ( charsRef.current[i] = el )}
+          ref={( el ) => {
+            charsRef.current[i] = el
+          }}
           className="inline-block"
         >
           {char === ' ' ? '\u00A0' : char}

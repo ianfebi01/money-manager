@@ -8,7 +8,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslations } from 'next-intl'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import Spinner from '@/components/Icons/Spinner'
 import Markdown from '@/components/Parsers/Markdown'
 import Button from './Buttons/Button'
@@ -26,16 +26,6 @@ const AISummary = ( { month, year, className }: AISummaryProps ) => {
     year,
   } )
   const contentRef = useRef<HTMLDivElement>( null )
-  const [isExpanded, setIsExpanded] = useState( false )
-
-  // Track expanded state based on whether we have content
-  useEffect( () => {
-    if ( summary || isLoading || error ) {
-      setIsExpanded( true )
-    } else {
-      setIsExpanded( false )
-    }
-  }, [summary, isLoading, error] )
 
   // Reset when month/year changes
   useEffect( () => {
@@ -50,6 +40,7 @@ const AISummary = ( { month, year, className }: AISummaryProps ) => {
   }, [summary] )
 
   const showInitialState = !summary && !isLoading && !error
+  const isExpanded = !showInitialState
 
   return (
     <div

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, Fragment } from 'react'
+import { useRef, Fragment } from 'react'
 import { Combobox, Transition } from '@headlessui/react'
 import { cn } from '@/lib/utils'
 import capitalizeFirst from '@/utils/capitalize-first'
@@ -40,15 +40,9 @@ export default function AutocompleteTextField( {
   enabled = true,
 }: AutocompleteTextFieldProps ) {
   const t = useTranslations()
-  const [query, setQuery] = useState( value )
-
-  // Sync query with external value changes
-  useEffect( () => {
-    setQuery( value )
-  }, [value] )
 
   // Use existing debounce hook
-  const debouncedQuery = useDebounce( query, 300 )
+  const debouncedQuery = useDebounce( value, 300 )
 
   const { data: suggestions = [], isFetching } = useQuery( {
     queryKey        : ['descriptions', debouncedQuery],
@@ -62,7 +56,6 @@ export default function AutocompleteTextField( {
     if ( capitalizeFirstChar ) {
       newValue = capitalizeFirst( newValue )
     }
-    setQuery( newValue )
     onChange( newValue )
   }
 
@@ -71,23 +64,23 @@ export default function AutocompleteTextField( {
     if ( capitalizeFirstChar ) {
       finalValue = capitalizeFirst( selectedValue )
     }
-    setQuery( finalValue )
     onChange( finalValue )
   }
 
   // Filter suggestions that include the query but exclude exact match
   const filteredSuggestions = suggestions.filter(
-    ( s ) => s.toLowerCase() !== query.toLowerCase()
+    ( s ) => s.toLowerCase() !== value.toLowerCase()
   )
 
   // Like Nuxt UI InputMenu `content.hideWhenEmpty`: never render an empty dropdown
-  const hasItems = !!query && filteredSuggestions.length > 0
+  const hasItems = !!value && filteredSuggestions.length > 0
 
   // Freeze the last rendered content (loading or items) so the leave
   // transition fades out exactly what was on screen, not an empty box
   // and not stale items that were already replaced by the loading state
   const currentView = { loading : isFetching && hasItems, items : filteredSuggestions }
   const lastViewRef = useRef( currentView )
+  // eslint-disable-next-line react-hooks/refs -- freeze the last rendered dropdown during its leave transition
   if ( hasItems ) lastViewRef.current = currentView
   const view = hasItems ? currentView : lastViewRef.current
 
@@ -103,7 +96,7 @@ export default function AutocompleteTextField( {
             id={name}
             name={name}
             placeholder={placeholder}
-            displayValue={() => query}
+            displayValue={() => value}
             onChange={handleInputChange}
             className={cn(
               'w-full',
